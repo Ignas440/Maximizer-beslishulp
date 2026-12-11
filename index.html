@@ -163,7 +163,7 @@
 
   function btnRow(backDisabled, nextLabel, nextDisabled, nextId) {
     return '<div class="btn-row">' +
-      '<button class="btn btn-ghost" data-act="back"' + (backDisabled ? " disabled" : "") + '>â† Vorige</button>' +
+      '<button class="btn btn-ghost" data-act="back"' + (backDisabled ? " disabled" : "") + '>Vorige</button>' +
       '<button class="btn btn-primary" data-act="next" id="' + (nextId || "nextBtn") + '"' + (nextDisabled ? " disabled" : "") + '>' + nextLabel + '</button>' +
       '</div>';
   }
@@ -175,12 +175,12 @@
     var note = "";
     if (state.reversible !== null && state.highStakes !== null) {
       var msgs = {
-        "t,f": "ðŸ‘‰ Omkeerbaar en laag risico: beslis snel. Je leert meer door te kiezen en te ervaren dan door nog langer te vergelijken.",
-        "t,t": "ðŸ‘‰ Omkeerbaar maar met impact: gun jezelf een korte, vast begrensde verkenning. Zie volgende stap.",
-        "f,t": "ðŸ‘‰ Dit is een echte Type 1-keuze: hier mag je wÃ©l grondig zijn. Maar ook met een deadline, anders blijf je eeuwig twijfelen.",
-        "f,f": "ðŸ‘‰ Niet omkeerbaar, maar weinig impact: stel heldere criteria en kies de eerste die eraan voldoet. Extra zoeken levert hier weinig op."
+        "t,f": "👉 Omkeerbaar en laag risico: beslis snel. Je leert meer door te kiezen en te ervaren dan door nog langer te vergelijken.",
+        "t,t": "👉 Omkeerbaar maar met impact: gun jezelf een korte, vast begrensde verkenning. Zie volgende stap.",
+        "f,t": "👉 Dit is een echte Type 1-keuze: hier mag je wél grondig zijn. Maar ook met een deadline, anders blijf je eeuwig twijfelen.",
+        "f,f": "👉 Niet omkeerbaar, maar weinig impact: stel heldere criteria en kies de eerste die eraan voldoet. Extra zoeken levert hier weinig op."
       };
-      note = '<div class="note note-amber">' + msgs[state.reversible + "," + state.highStakes] + "</div>";
+      note = '<div class="note note-amber">' + msgs[(state.reversible ? "t" : "f") + "," + (state.highStakes ? "t" : "f")] + "</div>";
     }
     return '<div class="card">' +
       "<h2>Wat ga je kiezen?</h2>" +
@@ -190,14 +190,14 @@
         '<button class="choice-box' + (state.reversible === true ? " sel" : "") + '" data-act="rev" data-val="1">' +
         '<span class="big">Ja</span><span class="small">Kan ik later ongedaan maken of aanpassen?</span></button>' +
         '<button class="choice-box' + (state.reversible === false ? " sel" : "") + '" data-act="rev" data-val="0">' +
-        '<span class="big">Nee (Type 1)</span><span class="small">Duur, ingrijpend of definitief</span></button>' +
+        '<span class="big">Nee</span><span class="small">Duur, ingrijpend of definitief</span></button>' +
       "</div>" +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Hoeveel hangt er van af?</p>' +
       '<div class="choice-row">' +
         '<button class="choice-box' + (state.highStakes === false ? " sel" : "") + '" data-act="stakes" data-val="0">Weinig op het spel</button>' +
         '<button class="choice-box' + (state.highStakes === true ? " sel" : "") + '" data-act="stakes" data-val="1">Veel op het spel</button>' +
       "</div>" + note +
-      btnRow(true, "Aan de slag â†’", !(state.decision.trim() && state.reversible !== null && state.highStakes !== null)) +
+      btnRow(true, "Aan de slag", !(state.decision.trim() && state.reversible !== null && state.highStakes !== null)) +
       "</div>";
   };
 
@@ -207,13 +207,13 @@
       return '<button class="chip' + (state.timeBudget === t ? " sel" : "") + '" data-act="time" data-val="' + t + '">' + t + "</button>";
     }).join("");
     return '<div class="card">' +
-      "<h2>Stap 1 Â· Tijdsbesteding</h2>" +
-      '<p class="hint">De valkuil van een maximizer: grenzen bepalen terwijl je al aan het vergelijken bent. Dan schuiven ze altijd op. Doe het nÃº, op papier, vÃ³Ã³r je ook maar Ã©Ã©n optie hebt bekeken.</p>' +
+      "<h2>Stap 1 · Tijdsbesteding</h2>" +
+      '<p class="hint">De valkuil van een maximizer: grenzen bepalen terwijl je al aan het vergelijken bent. Dan schuiven ze altijd op. Doe het nú, op papier, vóór je ook maar één optie hebt bekeken.</p>' +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Maximale tijd die je hieraan besteedt:</p>' +
       '<div class="chips">' + chips + "</div>" +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Maximaal aantal opties dat je zult vergelijken:</p>' +
-      '<div class="fixed-box"><b>3 kandidaten.</b> Dit is je shortlist-plafond. Meer dan 3 vergelijken levert alleen ruis op: onderzoek laat zien dat meer opties tot mÃ©Ã©r spijt leidt, niet tot betere keuzes.</div>' +
-      btnRow(false, "Grenzen staan â†’", false) +
+      '<div class="fixed-box"><b>3 kandidaten.</b> Dit is je shortlist-plafond. Meer dan 3 vergelijken levert alleen ruis op: onderzoek laat zien dat meer opties tot méér spijt leidt, niet tot betere keuzes.</div>' +
+      btnRow(false, "Grenzen staan", false) +
       "</div>";
   };
 
@@ -221,17 +221,17 @@
   PAGES[2] = function () {
     var items = state.criteria.map(function (c) {
       return '<div class="list-item">' +
-        "<span>âœ“ " + esc(c.text) + "</span>" +
+        "<span>✓ " + esc(c.text) + "</span>" +
         '<button class="del" data-act="crit-del" data-id="' + c.id + '">verwijder</button></div>';
     }).join("");
     if (!items) items = '<div class="empty">Nog geen criteria. Voeg er minimaal 2 toe.</div>';
     return '<div class="card">' +
-      "<h2>Stap 2 Â· Definieer &quot;goed genoeg&quot;</h2>" +
-      '<p class="hint">Wat moet een optie minimaal hebben? Wees concreet en toetsbaar (&quot;binnen 15 min reizen&quot;, &quot;onder â‚¬700&quot;, &quot;minimaal 4 dagen thuiswerken&quot;). Alle criteria die je opgeeft doen automatisch mee in de selectie.</p>' +
+      "<h2>Stap 2 · Definieer &quot;goed genoeg&quot;</h2>" +
+      '<p class="hint">Wat moet een optie minimaal hebben? Wees concreet en toetsbaar (&quot;binnen 15 min reizen&quot;, &quot;onder €700&quot;, &quot;minimaal 4 dagen thuiswerken&quot;). Alle criteria die je opgeeft doen automatisch mee in de selectie.</p>' +
       '<div class="add-row"><input type="text" id="newCrit" placeholder="Nieuw criterium...">' +
       '<button class="btn btn-primary" data-act="crit-add">Toevoegen</button></div>' +
       items +
-      btnRow(false, "Criteria staan vast â†’", state.criteria.length < 2) +
+      btnRow(false, "Criteria staan vast", state.criteria.length < 2) +
       "</div>";
   };
 
@@ -246,13 +246,13 @@
       state.options.length + " / 3 shortlistplekken gebruikt</span>" +
       (state.options.length >= 3 ? '<span class="badge b-red">Shortlist vol: stoppen met zoeken!</span>' : "");
     return '<div class="card">' +
-      "<h2>Stap 3 Â· Gericht verkennen</h2>" +
+      "<h2>Stap 3 · Gericht verkennen</h2>" +
       '<p class="hint">Voeg opties toe terwijl je zoekt. Houd hierbij je criteria in het achterhoofd. Raak je shortlist van 3 vol? Dan stop je met zoeken. Verplicht.</p>' +
       '<div class="add-row"><input type="text" id="newOpt" placeholder="Optie die je tegenkwam...">' +
       '<button class="btn btn-primary" data-act="opt-add">Toevoegen</button></div>' +
       '<div style="margin-bottom:12px">' + badges + "</div>" +
       (items || '<div class="empty">Nog geen opties.</div>') +
-      btnRow(false, "Klaar met zoeken, ga vergelijken â†’", state.options.length < 2) +
+      btnRow(false, "Klaar met zoeken, ga vergelijken", state.options.length < 2) +
       "</div>";
   };
 
@@ -260,9 +260,9 @@
   PAGES[4] = function () {
     var m = mustHaves();
     if (m.length === 0) {
-      return '<div class="card"><h2>Stap 4 Â· Toets tegen je criteria</h2>' +
+      return '<div class="card"><h2>Stap 4 · Toets tegen je criteria</h2>' +
         '<div class="note note-amber">Nog geen criteria vastgesteld in stap 2. Ga terug en voeg criteria toe.</div>' +
-        btnRow(false, "Kies je winnaar â†’", true) + "</div>";
+        btnRow(false, "Kies je winnaar", true) + "</div>";
     }
     var head = "<th>Optie</th>" + m.map(function (c) {
       return '<th class="crit">' + esc(c.text) + "</th>";
@@ -282,14 +282,14 @@
     }).join("");
     var fin = finalists();
     var note = fin.length === 0 ? "" :
-      '<div class="note note-green">âœ… ' + (fin.length === 1
+      '<div class="note note-green">✅ ' + (fin.length === 1
         ? "&quot;" + esc(fin[0].name) + "&quot; is de eerste optie die aan je criteria voldoet. Dat is volgens de regels die je zelf vooraf vastlegde je keuze."
         : "Meerdere opties kwalificeren: kies de eerste die het haalt (of maak het af met een coinflip tussen de finalisten; gelijkwaardig betekent: gelijkwaardig).") + "</div>";
     return '<div class="card">' +
-      "<h2>Stap 4 Â· Toets tegen je criteria</h2>" +
-      '<p class="hint">Vink per optie aan welke criteria ze haalt. EÃ©n vinkje is genoeg om te kwalificeren. Let op: je vergelijkt nu alleen nog met jouw criteria van stap 2, niet met wat reviews, forums of je omgeving nog meer aanbieden.</p>' +
+      "<h2>Stap 4 · Toets tegen je criteria</h2>" +
+      '<p class="hint">Vink per optie aan welke criteria ze haalt. Eén vinkje is genoeg om te kwalificeren. Let op: je vergelijkt nu alleen nog met jouw criteria van stap 2, niet met wat reviews, forums of je omgeving nog meer aanbieden.</p>' +
       '<div style="overflow-x:auto"><table><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
-      note + btnRow(false, "Kies je winnaar â†’", finalists().length === 0) +
+      note + btnRow(false, "Kies je winnaar", finalists().length === 0) +
       "</div>";
   };
 
@@ -300,9 +300,9 @@
         esc(o.name) + (state.chosen === o.id ? ' <span class="badge b-green">Jouw keuze</span>' : "") + "</button>";
     }).join("");
     return '<div class="card">' +
-      "<h2>Stap 5 Â· Maak de keuze</h2>" +
+      "<h2>Stap 5 · Maak de keuze</h2>" +
       '<p class="hint">Op basis van jouw eigen vooraf bepaalde criteria, niet op &quot;misschien is er nog iets beters&quot;.</p>' +
-      picks + btnRow(false, "Op naar het commit-ritueel â†’", state.chosen === null) +
+      picks + btnRow(false, "Op naar het commit-ritueel", state.chosen === null) +
       "</div>";
   };
 
@@ -310,7 +310,7 @@
   var COMMIT_LABELS = [
     "Ik stop per direct met het vergelijken: geen reviews, forums of prijsvergelijkers meer over deze keuze.",
     "Ik heropen deze keuze niet meer, tenzij een criterium objectief faalt (niet: omdat ik iets beters meende te zien).",
-    "Ik plan een bewuste evaluatie in (over een maand): pas dÃ¡n kijk ik erop terug, niet eerder."
+    "Ik plan een bewuste evaluatie in (over een maand): pas dán kijk ik erop terug, niet eerder."
   ];
   PAGES[6] = function () {
     var items = COMMIT_LABELS.map(function (lbl, i) {
@@ -319,9 +319,9 @@
     }).join("");
     var all = state.commit.every(Boolean);
     return '<div class="card">' +
-      "<h2>Stap 6 Â· Commit-ritueel</h2>" +
+      "<h2>Stap 6 · Commit-ritueel</h2>" +
       '<p class="hint">Maximizers voelen zich pas tevreden als de deur achter de keuze dichtgaat. Dat gebeurt niet vanzelf; dit ritueel helpt:</p>' +
-      items + btnRow(false, "Keuze afgerond âœ…", !all) +
+      items + btnRow(false, "Keuze afgerond ✅", !all) +
       "</div>";
   };
 
@@ -329,15 +329,15 @@
   var ANTI_LABELS = [
     "Realiseer je: de &quot;perfecte andere optie&quot; bestaat vooral in je verbeelding. Je kent de nadelen ervan niet, omdat je die niet hebt onderzocht.",
     "Herinner jezelf: alle opties die je shortlist niet haalden, heb je bewust laten liggen volgens je eigen regels. Dat was geen gemiste kans maar een grens.",
-    "Over 3 maanden maakt het verschil tussen de finalisten je vrijwel niets meer uit; het proces van blijven vergelijken wÃ©l."
+    "Over 3 maanden maakt het verschil tussen de finalisten je vrijwel niets meer uit; het proces van blijven vergelijken wél."
   ];
   PAGES[7] = function () {
     var chosenName = (state.options.find(function (o) { return o.id === state.chosen; }) || {}).name || "";
     var items = ANTI_LABELS.map(function (lbl, i) {
-      return "<p style=\"margin-bottom:8px\">âœ… <span>" + lbl + "</span></p>";
+      return "<p style=\"margin-bottom:8px\">✅ <span>" + lbl + "</span></p>";
     }).join("");
     return '<div class="card">' +
-      '<div class="done-emoji">ðŸŽ‰</div>' +
+      '<div class="done-emoji">🎉</div>' +
       '<h2 class="center">Klaar!</h2>' +
       '<p class="center hint" style="margin-top:4px">Je koos <b>' + esc(chosenName) + "</b> voor &quot;" + esc(state.decision) +
       "&quot;, binnen je budget van " + esc(state.timeBudget) + ", met " + state.criteria.length + " vooraf vastgestelde criteria.</p>" +

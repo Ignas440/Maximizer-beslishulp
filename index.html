@@ -25,6 +25,8 @@
   .step-dot.active .dot { background: var(--dark); color: #fff; }
   .step-dot .lbl { font-size: .65rem; margin-top: 4px; color: #94a3b8; }
   .step-dot.active .lbl { color: var(--text); font-weight: 600; }
+  .step-dot.clickable { cursor: pointer; }
+  .step-dot.clickable:hover .dot { outline: 2px solid var(--dark); outline-offset: 2px; }
   .bar { height: 6px; border-radius: 99px; background: #e2e8f0; margin-bottom: 28px; overflow: hidden; }
   .bar > div { height: 100%; background: var(--dark); border-radius: 99px; transition: width .3s; }
   /* card */
@@ -117,7 +119,7 @@
   var TIME_CHOICES = ["30 min", "2 uur", "1 dag", "1 week"];
 
   var state = {
-    step: 0,
+    step: -1,
     decision: "",
     reversible: null,
     highStakes: null,
@@ -145,7 +147,7 @@
   function render() {
     renderProgress();
     var card = document.getElementById("card");
-    card.innerHTML = PAGES[state.step]();
+    card.innerHTML = (state.step < 0 ? INTRO() : PAGES[state.step]());
     bindPage();
   }
 
@@ -153,7 +155,9 @@
     var wrapEl = document.getElementById("steps");
     var html = "";
     for (var i = 0; i < LABELS.length; i++) {
-      html += '<div class="step-dot' + (i <= state.step ? " active" : "") + '">' +
+      var clickable = i < state.step;
+      html += '<div class="step-dot' + (i <= state.step ? " active" : "") + (clickable ? " clickable" : "") + '"' +
+        (clickable ? ' data-act="goto" data-step="' + i + '"' : "") + '>' +
         '<div class="dot">' + (i + 1) + '</div>' +
         '<span class="lbl">' + LABELS[i] + '</span></div>';
     }
@@ -166,6 +170,16 @@
       '<button class="btn btn-ghost" data-act="back"' + (backDisabled ? " disabled" : "") + '>Vorige</button>' +
       '<button class="btn btn-primary" data-act="next" id="' + (nextId || "nextBtn") + '"' + (nextDisabled ? " disabled" : "") + '>' + nextLabel + '</button>' +
       '</div>';
+  }
+
+  // ---- Intro / landingspagina ----
+  function INTRO() {
+    return '<div class="card">' +
+      '<p style="font-size:1.05rem;margin-bottom:14px"><b>Maximizer Beslishulp</b></p>' +
+      '<p style="font-size:.9rem;color:var(--muted);margin-bottom:10px">Voor maximizers: degenen die bij elke keuze, van laptop tot vakantie, het liefst álles willen vergelijken voordat er beslist wordt.</p>' +
+      '<p style="font-size:.9rem;color:var(--muted);margin-bottom:20px">De aanpak is gebaseerd op wetenschappelijk onderzoek naar keuzestress (Barry Schwartz, <i>The Paradox of Choice</i>): mensen die streven naar de perfecte optie zijn uiteindelijk minder tevreden dan mensen die kiezen wat goed genoeg is. Niet omdat ze slechter kiezen, maar omdat het zoeken zelf de voldoening opvreet.</p>' +
+      btnRow(true, "Aan de slag", false) +
+      "</div>";
   }
 
   var PAGES = [];
@@ -197,7 +211,7 @@
         '<button class="choice-box' + (state.highStakes === false ? " sel" : "") + '" data-act="stakes" data-val="0">Weinig op het spel</button>' +
         '<button class="choice-box' + (state.highStakes === true ? " sel" : "") + '" data-act="stakes" data-val="1">Veel op het spel</button>' +
       "</div>" + note +
-      btnRow(true, "Aan de slag", !(state.decision.trim() && state.reversible !== null && state.highStakes !== null)) +
+      btnRow(true, "Start", !(state.decision.trim() && state.reversible !== null && state.highStakes !== null)) +
       "</div>";
   };
 
@@ -295,13 +309,32 @@
 
   // ---- Stap 5: Kiezen ----
   PAGES[5] = function () {
+    var total = state.criteria.length;
+    var ranked = state.options.map(function (o) {
+      return { o: o, score: o.checks.filter(Boolean).length };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var best = (ranked.length && ranked[0].score >= 1) ? ranked[0] : null;
+    var table = '<table><thead><tr><th>#</th><th>Optie</th><th>Score</th></tr></thead><tbody>' +
+      ranked.map(function (r, i) {
+        var isBest = best && r.o.id === best.o.id;
+        return "<tr><td>" + (i + 1) + "</td><td style=\"font-weight:600\">" + esc(r.o.name) +
+          (isBest ? ' <span class="badge b-green">Aanbeveling</span>' : "") +
+          "</td><td>" + r.score + " / " + total + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    var reco = best
+      ? '<div class="note note-green">Aanbeveling: <b>&quot;' + esc(best.o.name) + '&quot;</b> voldoet aan ' + best.score + ' van de ' + total + ' criteria — het hoogste aantal van je shortlist.</div>'
+      : '<div class="note note-amber">Nog geen optie voldoet aan minimaal één criterium. Ga terug naar stap 4.</div>';
     var picks = finalists().map(function (o) {
+      var score = o.checks.filter(Boolean).length;
       return '<button class="pick' + (state.chosen === o.id ? " sel" : "") + '" data-act="choose" data-id="' + o.id + '">' +
-        esc(o.name) + (state.chosen === o.id ? ' <span class="badge b-green">Jouw keuze</span>' : "") + "</button>";
+        esc(o.name) + ' <span class="badge b-amber">' + score + "/" + total + "</span>" +
+        (state.chosen === o.id ? ' <span class="badge b-green">Jouw keuze</span>' : "") + "</button>";
     }).join("");
     return '<div class="card">' +
       "<h2>Stap 5 · Maak de keuze</h2>" +
       '<p class="hint">Op basis van jouw eigen vooraf bepaalde criteria, niet op &quot;misschien is er nog iets beters&quot;.</p>' +
+      reco +
+      '<div style="overflow-x:auto;margin-bottom:16px">' + table + "</div>" +
       picks + btnRow(false, "Op naar het commit-ritueel", state.chosen === null) +
       "</div>";
   };
@@ -361,6 +394,7 @@
     var act = t.getAttribute("data-act");
     if (act === "next") { state.step = Math.min(7, state.step + 1); render(); }
     else if (act === "back") { state.step = Math.max(0, state.step - 1); render(); }
+    else if (act === "goto") { var gs = +t.getAttribute("data-step"); if (gs >= 0 && gs < state.step) { state.step = gs; render(); } }
     else if (act === "rev") { state.reversible = t.getAttribute("data-val") === "1"; render(); }
     else if (act === "stakes") { state.highStakes = t.getAttribute("data-val") === "1"; render(); }
     else if (act === "time") { state.timeBudget = t.getAttribute("data-val"); render(); }
@@ -396,7 +430,7 @@
     }
     else if (act === "choose") { state.chosen = +t.getAttribute("data-id"); render(); }
     else if (act === "restart") {
-      state = { step: 0, decision: "", reversible: null, highStakes: null, timeBudget: "2 uur",
+      state = { step: -1, decision: "", reversible: null, highStakes: null, timeBudget: "2 uur",
         criteria: [], options: [], chosen: null, commit: [false, false, false], anti: [false, false, false] };
       uid = 1;
       render();
@@ -436,6 +470,7 @@
     if (e.target.id === "decision") state.decision = e.target.value;
   });
 
+  document.getElementById("steps").addEventListener("click", onClick);
   render();
 })();
 </script>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De Maximizer Beslishulp: Eerste Hulp Bij Kiezen</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #0f172a;
+    --muted: #64748b; --dark: #0f172a; --green: #059669; --green-bg: #ecfdf5;
+    --amber: #b45309; --amber-bg: #fffbeb; --red: #e11d48; --red-bg: #fff1f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .subtitle { font-size: .85rem; color: var(--muted); margin-bottom: 24px; }
+  /* progress */
+  .steps { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .step-dot { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .step-dot .dot { width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: #94a3b8;
+    display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; }
+  .step-dot.active .dot { background: var(--dark); color: #fff; }
+  .step-dot .lbl { font-size: .65rem; margin-top: 4px; color: #94a3b8; }
+  .step-dot.active .lbl { color: var(--text); font-weight: 600; }
+  .bar { height: 6px; border-radius: 99px; background: #e2e8f0; margin-bottom: 28px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--dark); border-radius: 99px; transition: width .3s; }
+  /* card */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .hint { font-size: .85rem; color: var(--muted); margin-bottom: 18px; }
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+  .btn { border: none; border-radius: 12px; padding: 10px 20px; font-size: .85rem; font-weight: 600;
+    cursor: pointer; transition: background .15s; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-primary { background: var(--dark); color: #fff; }
+  .btn-primary:not(:disabled):hover { background: #334155; }
+  .btn-ghost { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+  .btn-ghost:not(:disabled):hover { background: #f8fafc; }
+  input[type=text] { width: 100%; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 14px;
+    font-size: .9rem; font-family: inherit; }
+  input[type=text]:focus { outline: none; border-color: var(--dark); }
+  .add-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .add-row input { flex: 1; }
+  .choice-row { display: flex; gap: 12px; margin-bottom: 16px; }
+  .choice-box { flex: 1; border: 1px solid #cbd5e1; background: #fff; border-radius: 12px; padding: 12px;
+    text-align: left; cursor: pointer; font-size: .85rem; font-family: inherit; }
+  .choice-box.sel { border-color: var(--dark); background: var(--dark); color: #fff; }
+  .choice-box .big { font-weight: 700; display: block; }
+  .choice-box .small { font-size: .72rem; color: var(--muted); display: block; margin-top: 2px; }
+  .choice-box.sel .small { color: #cbd5e1; }
+  .note { border-radius: 12px; padding: 14px; font-size: .85rem; margin-bottom: 18px; }
+  .note-amber { background: var(--amber-bg); color: var(--amber); }
+  .note-green { background: var(--green-bg); color: #065f46; }
+  .badge { display: inline-block; border-radius: 99px; padding: 3px 12px; font-size: .7rem;
+    font-weight: 700; border: 1px solid; margin: 2px 4px 2px 0; }
+  .b-amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .b-green { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+  .b-red { background: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
+  .list-item { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; font-size: .85rem; margin-bottom: 8px; }
+  .list-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--dark); }
+  .list-item .del { margin-left: auto; background: none; border: none; color: var(--red); font-size: .7rem;
+    font-weight: 700; cursor: pointer; font-family: inherit; }
+  .empty { border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px; text-align: center;
+    font-size: .8rem; color: #94a3b8; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { border: 1px solid #cbd5e1; background: #fff; border-radius: 99px; padding: 8px 16px;
+    font-size: .8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .chip.sel { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .fixed-box { background: #f1f5f9; border-radius: 12px; padding: 14px; font-size: .85rem; color: #334155; }
+  .fixed-box b { font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th { text-align: left; font-size: .68rem; text-transform: uppercase; color: #94a3b8; padding: 6px 8px; }
+  th.crit { text-transform: none; font-size: .75rem; color: var(--text); }
+  td { padding: 10px 8px; border-top: 1px solid #f1f5f9; }
+  td input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); }
+  .pick { display: flex; width: 100%; justify-content: space-between; align-items: center;
+    border: 1px solid #cbd5e1; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: .9rem;
+    cursor: pointer; margin-bottom: 8px; font-family: inherit; }
+  .pick.sel { border-color: var(--green); background: var(--green-bg); font-weight: 700; }
+  .commit-item { display: flex; gap: 10px; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; font-size: .85rem; cursor: pointer; margin-bottom: 8px; }
+  .commit-item input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--dark); }
+  .anti { background: var(--amber-bg); border-radius: 12px; padding: 16px; }
+  .anti h3 { font-size: .85rem; margin-bottom: 10px; }
+  .anti p { display: flex; gap: 10px; font-size: .8rem; color: var(--amber); margin-bottom: 8px; }
+  .anti input { margin-top: 2px; width: 16px; height: 16px; accent-color: #d97706; }
+  .done-emoji { font-size: 2.5rem; text-align: center; }
+  .center { text-align: center; }
+  .footnote { text-align: center; font-size: .7rem; color: #94a3b8; margin-top: 24px; }
+  @media (max-width: 480px) { .step-dot .lbl { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Maximizer Beslishulp</h1>
+  <p class="subtitle">Maak een goede keuze zonder eraan onderdoor te gaan</p>
+
+  <div class="steps" id="steps"></div>
+  <div class="bar"><div id="barFill"></div></div>
+
+  <div id="card"></div>
+
+  <p class="footnote">Gebaseerd op Barry Schwartz (The Paradox of Choice), de secretary problem (37%-regel) en het Bezos Type 1/2-besluitmodel.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LABELS = ["Start", "Grenzen", "Criteria", "Verkenning", "Vergelijken", "Kiezen", "Commit", "Klaar"];
+  var TIME_CHOICES = ["30 min", "2 uur", "1 dag", "1 week"];
+
+  var state = {
+    step: 0,
+    decision: "",
+    reversible: null,
+    highStakes: null,
+    timeBudget: "2 uur",
+    criteria: [],      // {id, text, must}
+    options: [],       // {id, name, checks: []}
+    chosen: null,
+    commit: [false, false, false],
+    anti: [false, false, false]
+  };
+  var uid = 1;
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function mustHaves() { return state.criteria; }
+  function finalists() {
+    var m = mustHaves();
+    if (m.length === 0) return [];
+    return state.options.filter(function (o) { return o.checks.some(Boolean); });
+  }
+
+  function render() {
+    renderProgress();
+    var card = document.getElementById("card");
+    card.innerHTML = PAGES[state.step]();
+    bindPage();
+  }
+
+  function renderProgress() {
+    var wrapEl = document.getElementById("steps");
+    var html = "";
+    for (var i = 0; i < LABELS.length; i++) {
+      html += '<div class="step-dot' + (i <= state.step ? " active" : "") + '">' +
+        '<div class="dot">' + (i + 1) + '</div>' +
+        '<span class="lbl">' + LABELS[i] + '</span></div>';
+    }
+    wrapEl.innerHTML = html;
+    document.getElementById("barFill").style.width = (((state.step + 1) / 8) * 100) + "%";
+  }
+
+  function btnRow(backDisabled, nextLabel, nextDisabled, nextId) {
+    return '<div class="btn-row">' +
+      '<button class="btn btn-ghost" data-act="back"' + (backDisabled ? " disabled" : "") + '>← Vorige</button>' +
+      '<button class="btn btn-primary" data-act="next" id="' + (nextId || "nextBtn") + '"' + (nextDisabled ? " disabled" : "") + '>' + nextLabel + '</button>' +
+      '</div>';
+  }
+
+  var PAGES = [];
+
+  // ---- Stap 0: Start ----
+  PAGES[0] = function () {
+    var note = "";
+    if (state.reversible !== null && state.highStakes !== null) {
+      var msgs = {
+        "t,f": "👉 Omkeerbaar en laag risico: beslis snel. Je leert meer door te kiezen en te ervaren dan door nog langer te vergelijken.",
+        "t,t": "👉 Omkeerbaar maar met impact: gun jezelf een korte, vast begrensde verkenning. Zie volgende stap.",
+        "f,t": "👉 Dit is een echte Type 1-keuze: hier mag je wél grondig zijn. Maar ook met een deadline, anders blijf je eeuwig twijfelen.",
+        "f,f": "👉 Niet omkeerbaar, maar weinig impact: stel heldere criteria en kies de eerste die eraan voldoet. Extra zoeken levert hier weinig op."
+      };
+      note = '<div class="note note-amber">' + msgs[state.reversible + "," + state.highStakes] + "</div>";
+    }
+    return '<div class="card">' +
+      "<h2>Wat ga je kiezen?</h2>" +
+      '<input type="text" id="decision" placeholder="bijv. nieuwe laptop, huis, baan, verzekering..." value="' + esc(state.decision) + '" style="margin-bottom:20px">' +
+      '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Is deze keuze omkeerbaar?</p>' +
+      '<div class="choice-row">' +
+        '<button class="choice-box' + (state.reversible === true ? " sel" : "") + '" data-act="rev" data-val="1">' +
+        '<span class="big">Ja</span><span class="small">Kan ik later ongedaan maken of aanpassen?</span></button>' +
+        '<button class="choice-box' + (state.reversible === false ? " sel" : "") + '" data-act="rev" data-val="0">' +
+        '<span class="big">Nee (Type 1)</span><span class="small">Duur, ingrijpend of definitief</span></button>' +
+      "</div>" +
+      '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Hoeveel hangt er van af?</p>' +
+      '<div class="choice-row">' +
+        '<button class="choice-box' + (state.highStakes === false ? " sel" : "") + '" data-act="stakes" data-val="0">Weinig op het spel</button>' +
+        '<button class="choice-box' + (state.highStakes === true ? " sel" : "") + '" data-act="stakes" data-val="1">Veel op het spel</button>' +
+      "</div>" + note +
+      btnRow(true, "Aan de slag →", !(state.decision.trim() && state.reversible !== null && state.highStakes !== null)) +
+      "</div>";
+  };
+
+  // ---- Stap 1: Grenzen ----
+  PAGES[1] = function () {
+    var chips = TIME_CHOICES.map(function (t) {
+      return '<button class="chip' + (state.timeBudget === t ? " sel" : "") + '" data-act="time" data-val="' + t + '">' + t + "</button>";
+    }).join("");
+    return '<div class="card">' +
+      "<h2>Stap 1 · Tijdsbesteding</h2>" +
+      '<p class="hint">De valkuil van een maximizer: grenzen bepalen terwijl je al aan het vergelijken bent. Dan schuiven ze altijd op. Doe het nú, op papier, vóór je ook maar één optie hebt bekeken.</p>' +
+      '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Maximale tijd die je hieraan besteedt:</p>' +
+      '<div class="chips">' + chips + "</div>" +
+      '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Maximaal aantal opties dat je zult vergelijken:</p>' +
+      '<div class="fixed-box"><b>3 kandidaten.</b> Dit is je shortlist-plafond. Meer dan 3 vergelijken levert alleen ruis op: onderzoek laat zien dat meer opties tot méér spijt leidt, niet tot betere keuzes.</div>' +
+      btnRow(false, "Grenzen staan →", false) +
+      "</div>";
+  };
+
+  // ---- Stap 2: Criteria ----
+  PAGES[2] = function () {
+    var items = state.criteria.map(function (c) {
+      return '<div class="list-item">' +
+        "<span>✓ " + esc(c.text) + "</span>" +
+        '<button class="del" data-act="crit-del" data-id="' + c.id + '">verwijder</button></div>';
+    }).join("");
+    if (!items) items = '<div class="empty">Nog geen criteria. Voeg er minimaal 2 toe.</div>';
+    return '<div class="card">' +
+      "<h2>Stap 2 · Definieer &quot;goed genoeg&quot;</h2>" +
+      '<p class="hint">Wat moet een optie minimaal hebben? Wees concreet en toetsbaar (&quot;binnen 15 min reizen&quot;, &quot;onder €700&quot;, &quot;minimaal 4 dagen thuiswerken&quot;). Alle criteria die je opgeeft doen automatisch mee in de selectie.</p>' +
+      '<div class="add-row"><input type="text" id="newCrit" placeholder="Nieuw criterium...">' +
+      '<button class="btn btn-primary" data-act="crit-add">Toevoegen</button></div>' +
+      items +
+      btnRow(false, "Criteria staan vast →", state.criteria.length < 2) +
+      "</div>";
+  };
+
+  // ---- Stap 3: Verkenning ----
+  PAGES[3] = function () {
+    var items = state.options.map(function (o, i) {
+      return '<div class="list-item"><span><b style="color:#94a3b8;font-size:.7rem;margin-right:8px">' + (i + 1) + "</b>" + esc(o.name) +
+        (i === 0 && state.options.length > 1 ? ' <span style="font-size:.7rem;color:#94a3b8">(verkenning)</span>' : "") + "</span>" +
+        '<button class="del" data-act="opt-del" data-id="' + o.id + '">verwijder</button></div>';
+    }).join("");
+    var badges = '<span class="badge ' + (state.options.length >= 3 ? "b-red" : "b-amber") + '">' +
+      state.options.length + " / 3 shortlistplekken gebruikt</span>" +
+      (state.options.length >= 3 ? '<span class="badge b-red">Shortlist vol: stoppen met zoeken!</span>' : "");
+    return '<div class="card">' +
+      "<h2>Stap 3 · Gericht verkennen</h2>" +
+      '<p class="hint">Voeg opties toe terwijl je zoekt. Houd hierbij je criteria in het achterhoofd. Raak je shortlist van 3 vol? Dan stop je met zoeken. Verplicht.</p>' +
+      '<div class="add-row"><input type="text" id="newOpt" placeholder="Optie die je tegenkwam...">' +
+      '<button class="btn btn-primary" data-act="opt-add">Toevoegen</button></div>' +
+      '<div style="margin-bottom:12px">' + badges + "</div>" +
+      (items || '<div class="empty">Nog geen opties.</div>') +
+      btnRow(false, "Klaar met zoeken, ga vergelijken →", state.options.length < 2) +
+      "</div>";
+  };
+
+  // ---- Stap 4: Vergelijken ----
+  PAGES[4] = function () {
+    var m = mustHaves();
+    if (m.length === 0) {
+      return '<div class="card"><h2>Stap 4 · Toets tegen je criteria</h2>' +
+        '<div class="note note-amber">Nog geen criteria vastgesteld in stap 2. Ga terug en voeg criteria toe.</div>' +
+        btnRow(false, "Kies je winnaar →", true) + "</div>";
+    }
+    var head = "<th>Optie</th>" + m.map(function (c) {
+      return '<th class="crit">' + esc(c.text) + "</th>";
+    }).join("") + "<th>Score</th>";
+    var rows = state.options.map(function (o) {
+      var idxs = state.criteria.map(function (c, i) { return i; });
+      var score = idxs.filter(function (i) { return o.checks[i]; }).length;
+      var pass = score >= 1;
+      var tds = idxs.map(function (i) {
+        return "<td><input type=\"checkbox\"" + (o.checks[i] ? " checked" : "") +
+          ' data-act="opt-check" data-id="' + o.id + '" data-idx="' + i + '"></td>';
+      }).join("");
+      return "<tr><td style=\"font-weight:600\">" + esc(o.name) + "</td>" + tds +
+        "<td>" + (pass ? '<span class="badge b-green">Kwalificeert</span>'
+          : '<span class="badge b-amber">' + score + "/" + m.length + "</span>") + "</td></tr>";
+    }).join("");
+    var fin = finalists();
+    var note = fin.length === 0 ? "" :
+      '<div class="note note-green">✅ ' + (fin.length === 1
+        ? "&quot;" + esc(fin[0].name) + "&quot; is de eerste optie die aan je criteria voldoet. Dat is volgens de regels die je zelf vooraf vastlegde je keuze."
+        : "Meerdere opties kwalificeren: kies de eerste die het haalt (of maak het af met een coinflip tussen de finalisten; gelijkwaardig betekent: gelijkwaardig).") + "</div>";
+    return '<div class="card">' +
+      "<h2>Stap 4 · Toets tegen je criteria</h2>" +
+      '<p class="hint">Vink per optie aan welke criteria ze haalt. Eén vinkje is genoeg om te kwalificeren. Let op: je vergelijkt nu alleen nog met jouw criteria van stap 2, niet met wat reviews, forums of je omgeving nog meer aanbieden.</p>' +
+      '<div style="overflow-x:auto"><table><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      note + btnRow(false, "Kies je winnaar →", finalists().length === 0) +
+      "</div>";
+  };
+
+  // ---- Stap 5: Kiezen ----
+  PAGES[5] = function () {
+    var picks = finalists().map(function (o) {
+      return '<button class="pick' + (state.chosen === o.id ? " sel" : "") + '" data-act="choose" data-id="' + o.id + '">' +
+        esc(o.name) + (state.chosen === o.id ? ' <span class="badge b-green">Jouw keuze</span>' : "") + "</button>";
+    }).join("");
+    return '<div class="card">' +
+      "<h2>Stap 5 · Maak de keuze</h2>" +
+      '<p class="hint">Op basis van jouw eigen vooraf bepaalde criteria, niet op &quot;misschien is er nog iets beters&quot;.</p>' +
+      picks + btnRow(false, "Op naar het commit-ritueel →", state.chosen === null) +
+      "</div>";
+  };
+
+  // ---- Stap 6: Commit ----
+  var COMMIT_LABELS = [
+    "Ik stop per direct met het vergelijken: geen reviews, forums of prijsvergelijkers meer over deze keuze.",
+    "Ik heropen deze keuze niet meer, tenzij een criterium objectief faalt (niet: omdat ik iets beters meende te zien).",
+    "Ik plan een bewuste evaluatie in (over een maand): pas dán kijk ik erop terug, niet eerder."
+  ];
+  PAGES[6] = function () {
+    var items = COMMIT_LABELS.map(function (lbl, i) {
+      return '<label class="commit-item"><input type="checkbox"' + (state.commit[i] ? " checked" : "") +
+        ' data-act="commit-check" data-idx="' + i + '"><span>' + lbl + "</span></label>";
+    }).join("");
+    var all = state.commit.every(Boolean);
+    return '<div class="card">' +
+      "<h2>Stap 6 · Commit-ritueel</h2>" +
+      '<p class="hint">Maximizers voelen zich pas tevreden als de deur achter de keuze dichtgaat. Dat gebeurt niet vanzelf; dit ritueel helpt:</p>' +
+      items + btnRow(false, "Keuze afgerond ✅", !all) +
+      "</div>";
+  };
+
+  // ---- Stap 7: Klaar ----
+  var ANTI_LABELS = [
+    "Realiseer je: de &quot;perfecte andere optie&quot; bestaat vooral in je verbeelding. Je kent de nadelen ervan niet, omdat je die niet hebt onderzocht.",
+    "Herinner jezelf: alle opties die je shortlist niet haalden, heb je bewust laten liggen volgens je eigen regels. Dat was geen gemiste kans maar een grens.",
+    "Over 3 maanden maakt het verschil tussen de finalisten je vrijwel niets meer uit; het proces van blijven vergelijken wél."
+  ];
+  PAGES[7] = function () {
+    var chosenName = (state.options.find(function (o) { return o.id === state.chosen; }) || {}).name || "";
+    var items = ANTI_LABELS.map(function (lbl, i) {
+      return "<p style=\"margin-bottom:8px\">✅ <span>" + lbl + "</span></p>";
+    }).join("");
+    return '<div class="card">' +
+      '<div class="done-emoji">🎉</div>' +
+      '<h2 class="center">Klaar!</h2>' +
+      '<p class="center hint" style="margin-top:4px">Je koos <b>' + esc(chosenName) + "</b> voor &quot;" + esc(state.decision) +
+      "&quot;, binnen je budget van " + esc(state.timeBudget) + ", met " + state.criteria.length + " vooraf vastgestelde criteria.</p>" +
+      '<div class="anti"><h3>Anti-spijt-kit voor als de twijfel toch toeslaat</h3>' + items + "</div>" +
+      '<div class="btn-row"><span style="font-size:.7rem;color:#94a3b8">Tevredenheid komt niet van de perfecte keuze, maar van een keuze waar je achter staat.</span>' +
+      '<button class="btn btn-ghost" data-act="restart">Nieuwe keuze starten</button></div>' +
+      "</div>";
+  };
+
+  // ---- Events ----
+  function bindPage() {
+    var card = document.getElementById("card");
+    card.addEventListener("click", onClick);
+    card.addEventListener("change", onChange);
+    card.addEventListener("keydown", onKey);
+  }
+
+  function onClick(e) {
+    var t = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!t) return;
+    var act = t.getAttribute("data-act");
+    if (act === "next") { state.step = Math.min(7, state.step + 1); render(); }
+    else if (act === "back") { state.step = Math.max(0, state.step - 1); render(); }
+    else if (act === "rev") { state.reversible = t.getAttribute("data-val") === "1"; render(); }
+    else if (act === "stakes") { state.highStakes = t.getAttribute("data-val") === "1"; render(); }
+    else if (act === "time") { state.timeBudget = t.getAttribute("data-val"); render(); }
+    else if (act === "crit-add") {
+      var inp = document.getElementById("newCrit");
+      if (inp && inp.value.trim()) {
+        state.criteria.push({ id: uid++, text: inp.value.trim(), must: false });
+        render();
+        var ni = document.getElementById("newCrit"); if (ni) ni.focus();
+      }
+    }
+    else if (act === "crit-del") {
+      var id = +t.getAttribute("data-id");
+      var idx = state.criteria.findIndex(function (c) { return c.id === id; });
+      if (idx >= 0) {
+        state.criteria.splice(idx, 1);
+        state.options.forEach(function (o) { o.checks.splice(idx, 1); });
+        render();
+      }
+    }
+    else if (act === "opt-add") {
+      var inp2 = document.getElementById("newOpt");
+      if (inp2 && inp2.value.trim()) {
+        state.options.push({ id: uid++, name: inp2.value.trim(), checks: state.criteria.map(function () { return false; }) });
+        render();
+        var ni2 = document.getElementById("newOpt"); if (ni2) ni2.focus();
+      }
+    }
+    else if (act === "opt-del") {
+      var id2 = +t.getAttribute("data-id");
+      state.options = state.options.filter(function (o) { return o.id !== id2; });
+      render();
+    }
+    else if (act === "choose") { state.chosen = +t.getAttribute("data-id"); render(); }
+    else if (act === "restart") {
+      state = { step: 0, decision: "", reversible: null, highStakes: null, timeBudget: "2 uur",
+        criteria: [], options: [], chosen: null, commit: [false, false, false], anti: [false, false, false] };
+      uid = 1;
+      render();
+    }
+  }
+
+  function onChange(e) {
+    var t = e.target;
+    if (!t.getAttribute) return;
+    var act = t.getAttribute("data-act");
+    if (act === "opt-check") {
+      var oid = +t.getAttribute("data-id"), idx = +t.getAttribute("data-idx");
+      var o = state.options.find(function (x) { return x.id === oid; });
+      if (o) o.checks[idx] = t.checked;
+    } else if (act === "commit-check") {
+      state.commit[+t.getAttribute("data-idx")] = t.checked;
+    } else return;
+    render();
+  }
+
+  function onKey(e) {
+    if (e.key === "Enter" && e.target.id === "decision") {
+      state.decision = e.target.value;
+      var next = document.getElementById("nextBtn");
+      if (next && !next.disabled) { state.step = 1; render(); }
+      return;
+    }
+    if (e.key === "Enter" && (e.target.id === "newCrit" || e.target.id === "newOpt")) {
+      var act = e.target.id === "newCrit" ? "crit-add" : "opt-add";
+      var fake = { getAttribute: function (k) { return k === "data-act" ? act : null; }, closest: function () { return this; } };
+      onClick({ target: fake });
+    }
+  }
+
+  // keep decision text in sync
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "decision") state.decision = e.target.value;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

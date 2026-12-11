@@ -32,8 +32,7 @@
     padding: 24px; box-shadow: 0 2px 10px rgba(120,90,40,.08); }
   h2 { font-size: 1.1rem; margin-bottom: 8px; }
   .hint { font-size: .85rem; color: var(--muted); margin-bottom: 18px; }
-  .btn-row { display: flex; justify-content: s
-pace-between; align-items: center; margin-top: 24px; gap: 12px; }
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
   .btn { border: none; border-radius: 12px; padding: 10px 20px; font-size: .85rem; font-weight: 600;
     cursor: pointer; transition: background .15s; }
   .btn:disabled { opacity: .4; cursor: not-allowed; }
@@ -86,8 +85,7 @@ pace-between; align-items: center; margin-top: 24px; gap: 12px; }
   .pick.sel { border-color: var(--green); background: var(--green-bg); font-weight: 700; }
   .commit-item { display: flex; gap: 10px; border: 1px solid var(--border); border-radius: 12px;
     padding: 12px 14px; font-size: .85rem; cursor: pointer; margin-bottom: 8px; }
-  .commit-ite
-m input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--dark); }
+  .commit-item input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--dark); }
   .anti { background: var(--amber-bg); border-radius: 12px; padding: 16px; }
   .anti h3 { font-size: .85rem; margin-bottom: 10px; }
   .anti p { display: flex; gap: 10px; font-size: .8rem; color: var(--amber); margin-bottom: 8px; }
@@ -144,8 +142,7 @@ m input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--dark);
     return state.options.filter(function (o) { return o.checks.some(Boolean); });
   }
 
-  functi
-on render() {
+  function render() {
     renderProgress();
     var card = document.getElementById("card");
     card.innerHTML = PAGES[state.step]();
@@ -187,8 +184,7 @@ on render() {
     }
     return '<div class="card">' +
       "<h2>Wat ga je kiezen?</h2>" +
-      '<input type="text" id="decision" placeholder="bijv. ni
-euwe laptop, huis, baan, verzekering..." value="' + esc(state.decision) + '" style="margin-bottom:20px">' +
+      '<input type="text" id="decision" placeholder="bijv. nieuwe laptop, huis, baan, verzekering..." value="' + esc(state.decision) + '" style="margin-bottom:20px">' +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Is deze keuze omkeerbaar?</p>' +
       '<div class="choice-row">' +
         '<button class="choice-box' + (state.reversible === true ? " sel" : "") + '" data-act="rev" data-val="1">' +
@@ -246,8 +242,7 @@ class="chips">' + chips + "</div>" +
       return '<div class="list-item"><span><b style="color:#94a3b8;font-size:.7rem;margin-right:8px">' + (i + 1) + "</b>" + esc(o.name) +
         (i === 0 && state.options.length > 1 ? ' <span style="font-size:.7rem;color:#94a3b8">(verkenning)</span>' : "") + "</span>" +
         '<button class="del" data-act="opt-del" data-id="' + o.id + '">verwijder</button></div>';
-    }).joi
-n("");
+    }).join("");
     var badges = '<span class="badge ' + (state.options.length >= 3 ? "b-red" : "b-amber") + '">' +
       state.options.length + " / 3 shortlistplekken gebruikt</span>" +
       (state.options.length >= 3 ? '<span class="badge b-red">Shortlist vol: stoppen met zoeken!</span>' : "");
@@ -314,8 +309,7 @@ n("");
 
   // ---- Stap 6: Commit ----
   var COMMIT_LABELS = [
-    "Ik stop per direct met het vergeli
-jken: geen reviews, forums of prijsvergelijkers meer over deze keuze.",
+    "Ik stop per direct met het vergelijken: geen reviews, forums of prijsvergelijkers meer over deze keuze.",
     "Ik heropen deze keuze niet meer, tenzij een criterium objectief faalt (niet: omdat ik iets beters meende te zien).",
     "Ik plan een bewuste evaluatie in (over een maand): pas dÃ¡n kijk ik erop terug, niet eerder."
   ];
@@ -347,8 +341,7 @@ jken: geen reviews, forums of prijsvergelijkers meer over deze keuze.",
       '<div class="done-emoji">ðŸŽ‰</div>' +
       '<h2 class="center">Klaar!</h2>' +
       '<p class="center hint" style="margin-top:4px">Je koos <b>' + esc(chosenName) + "</b> voor &quot;" + esc(state.decision) +
-      "&quot;, binnen je budget
- van " + esc(state.timeBudget) + ", met " + state.criteria.length + " vooraf vastgestelde criteria.</p>" +
+      "&quot;, binnen je budget van " + esc(state.timeBudget) + ", met " + state.criteria.length + " vooraf vastgestelde criteria.</p>" +
       '<div class="anti"><h3>Anti-spijt-kit voor als de twijfel toch toeslaat</h3>' + items + "</div>" +
       '<div class="btn-row"><span style="font-size:.7rem;color:#94a3b8">Tevredenheid komt niet van de perfecte keuze, maar van een keuze waar je achter staat.</span>' +
       '<button class="btn btn-ghost" data-act="restart">Nieuwe keuze starten</button></div>' +
@@ -389,8 +382,7 @@ jken: geen reviews, forums of prijsvergelijkers meer over deze keuze.",
         render();
       }
     }
-    else if (act === "o
-pt-add") {
+    else if (act === "opt-add") {
       var inp2 = document.getElementById("newOpt");
       if (inp2 && inp2.value.trim()) {
         state.options.push({ id: uid++, name: inp2.value.trim(), checks: state.criteria.map(function () { return false; }) });
@@ -441,8 +433,7 @@ pt-add") {
   }
 
   // keep decision text in sync
-  docu
-ment.addEventListener("input", function (e) {
+  document.addEventListener("input", function (e) {
     if (e.target.id === "decision") state.decision = e.target.value;
   });
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maximizer Beslishulp</title>
+<title>De Maximizer Beslishulp: Eerste Hulp Bij Kiezen</title>
 <style>
   :root {
     --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #0f172a;
@@ -97,7 +97,7 @@
 <body>
 <div class="wrap">
   <h1>Maximizer Beslishulp</h1>
-  <p class="subtitle">Kies goed genoeg, sneller tevreden. Gebaseerd op Schwartz (satisficing), de 37%-regel en het Bezos Type 1/2-model.</p>
+  <p class="subtitle">Maak een goede keuze zonder eraan onderdoor te gaan </p>
 
   <div class="steps" id="steps"></div>
   <div class="bar"><div id="barFill"></div></div>
@@ -181,14 +181,14 @@
       note = '<div class="note note-amber">' + msgs[state.reversible + "," + state.highStakes] + "</div>";
     }
     return '<div class="card">' +
-      "<h2>Welke keuze sta je voor?</h2>" +
+      "<h2>Wat ga je kiezen?</h2>" +
       '<input type="text" id="decision" placeholder="bijv. nieuwe laptop, huis, baan, verzekering..." value="' + esc(state.decision) + '" style="margin-bottom:20px">' +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Is deze keuze omkeerbaar?</p>' +
       '<div class="choice-row">' +
         '<button class="choice-box' + (state.reversible === true ? " sel" : "") + '" data-act="rev" data-val="1">' +
-        '<span class="big">Ja, omkeerbaar (Type 2)</span><span class="small">Kan ik later ongedaan maken of aanpassen?</span></button>' +
+        '<span class="big">Ja</span><span class="small">Kan ik later ongedaan maken of aanpassen?</span></button>' +
         '<button class="choice-box' + (state.reversible === false ? " sel" : "") + '" data-act="rev" data-val="0">' +
-        '<span class="big">Nee, lastig terugdraaien (Type 1)</span><span class="small">Duur, ingrijpend of definitief</span></button>' +
+        '<span class="big">Nee(Type 1)</span><span class="small">Duur, ingrijpend of definitief</span></button>' +
       "</div>" +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Hoeveel hangt er van af?</p>' +
       '<div class="choice-row">' +
@@ -205,7 +205,7 @@
       return '<button class="chip' + (state.timeBudget === t ? " sel" : "") + '" data-act="time" data-val="' + t + '">' + t + "</button>";
     }).join("");
     return '<div class="card">' +
-      "<h2>Stap 1 · Zet van tevoren je grenzen</h2>" +
+      "<h2>Stap 1 · Tijdsbesteding</h2>" +
       '<p class="hint">De valkuil van een maximizer: grenzen bepalen terwijl je al aan het vergelijken bent. Dan schuiven ze altijd op. Doe het nú, op papier, vóór je ook maar één optie hebt bekeken.</p>' +
       '<p style="font-size:.85rem;font-weight:600;margin-bottom:8px">Maximale tijd die je hieraan besteedt:</p>' +
       '<div class="chips">' + chips + "</div>" +
@@ -248,8 +248,8 @@
       state.options.length + " / 3 shortlistplekken gebruikt</span>" +
       (state.options.length >= 3 ? '<span class="badge b-red">Shortlist vol: stoppen met zoeken!</span>' : "");
     return '<div class="card">' +
-      "<h2>Stap 3 · Verken gericht, blik vast</h2>" +
-      '<p class="hint">Voeg opties toe terwijl je zoekt. De eerste ~37% van je shortlist is puur verkenning: daar kies je nog niet. Daarna kies je de eerste optie die aan ál je must-haves voldoet. Raak je shortlist van 3 vol? Dan stop je met zoeken. Verplicht.</p>' +
+      "<h2>Stap 3 · Gericht verkennen</h2>" +
+      '<p class="hint">Voeg opties toe terwijl je zoekt. Houd hierbij je criteria in het achterhoofd. Raak je shortlist van 3 vol? Dan stop je met zoeken. Verplicht.</p>' +
       '<div class="add-row"><input type="text" id="newOpt" placeholder="Optie die je tegenkwam...">' +
       '<button class="btn btn-primary" data-act="opt-add">Toevoegen</button></div>' +
       '<div style="margin-bottom:12px">' + badges + "</div>" +
